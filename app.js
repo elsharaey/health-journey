@@ -32,3 +32,43 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;document.querySelector('#installBtn').classList.remove('hidden')});document.querySelector('#installBtn').onclick=async()=>{if(installPrompt){installPrompt.prompt();installPrompt=null}};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 render();
+
+/* HEALTH JOURNEY: meal variety + intermittent fasting */
+const mealAlternatives={
+ breakfast:['2 بيضة + شريحة توست حبوب كاملة + خضراوات.','فول بكمية معتدلة + نصف رغيف بلدي + سلطة.','جبنة قريش + خبز حبوب كاملة + ثمرة فاكهة.','شوفان بالحليب أو الزبادي + فاكهة + قليل من المكسرات.'],
+ lunch:['150 جم فراخ مشوية + أرز بكمية معتدلة + سلطة.','سمك مشوي + بطاطس بالفرن + خضراوات مطهية.','لحم قليل الدهون + أرز أو برغل + خضراوات.','عدس مطهي + أرز بكمية معتدلة + سلطة.'],
+ snack:['ثمرة فاكهة + 10 حبات لوز.','زبادي طبيعي + قرفة.','خضراوات مقطعة + قطعة جبن مناسبة لك.','ثمرة فاكهة + حفنة صغيرة من المكسرات.'],
+ dinner:['تونة مصفاة + خبز حبوب كاملة + خضراوات.','ساندويتش جبن + خضراوات طازجة.','شوربة عدس + قطعة خبز صغيرة.','بيض أو فول + سلطة + نصف رغيف بلدي.']
+};
+function mealPlanPanel(){
+ let checks=db.planChecks[today()]||{}, choices=db.mealChoices?.[today()]||{};
+ return '<div class="card"><div class="row"><h2>🍽️ خطة وجبات مرنة</h2><span class="pill">'+mealPlan.filter(m=>checks[m.id]).length+' / 4 مكتملة</span></div><p>بدائل متنوعة لكل وجبة؛ غيّر الاقتراح حسب رغبتك. المواعيد إرشادية.</p>'+
+ mealPlan.map(m=>{let opts=mealAlternatives[m.id]||[m.items],idx=(choices[m.id]||0)%opts.length;return '<div class="meal-plan-item"><div class="meal-head"><label class="check"><input type="checkbox" data-meal-check="'+m.id+'" '+(checks[m.id]?'checked':'')+'><span><b>'+m.name+'</b><small>'+m.time+'</small></span></label><button class="mini-btn" data-meal-next="'+m.id+'">تغيير الاقتراح ↻</button></div><p>'+opts[idx]+'</p></div>'}).join('')+
+ '<div class="notice">هذه أمثلة مرنة وليست وصفة علاجية. اختر الكميات المناسبة لك، وبدّل أي مكوّن لا يناسبك.</div></div>';
+}
+function tayebatInfo(){
+ return '<div class="card education-card" style="margin-top:14px"><h2>مبادئ منسوبة لنظام الطيبات – للتوعية فقط</h2><p>يُنسب إلى النظام التركيز على الأكل عند الجوع، وتبسيط مكونات الوجبة، وفترات الصيام، مع استبعاد مجموعات غذائية واسعة. هذه أفكار منسوبة للنظام وليست توصيات طبية مثبتة أو خطة نعتمدها داخل التطبيق.</p><div class="notice">تحذير: لا تتبع استبعادات غذائية واسعة أو صياماً مطولاً بناءً على محتوى متداول. لا توقف دواءً ولا تغيّر جرعته دون طبيبك. نعتمد هنا التنوع الغذائي والمتابعة الطبية.</div></div>';
+}
+function foodView(){
+ return mealPlanPanel()+tayebatInfo()+
+ '<div class="grid" style="margin-top:14px"><div class="card"><h2>تسجيل وجبة</h2><form id="mealForm"><div class="field"><label>نوع الوجبة</label><select name="type"><option>الإفطار</option><option>الغداء</option><option>العشاء</option><option>وجبة خفيفة</option></select></div><div class="field"><label>ماذا تناولت؟</label><input name="food" placeholder="مثلاً سمك مشوي وأرز وسلطة" required></div><div class="field"><label>ملاحظات الجوع أو الشبع</label><select name="feeling"><option>شبع مريح</option><option>جوع بعد الوجبة</option><option>أكلت بسبب الملل</option><option>شعرت بخمول</option></select></div><button class="btn">إضافة الوجبة</button></form></div><div class="card"><h2>توازن الوجبة</h2><p>نوّع بين مصادر البروتين والنشويات والخضراوات والفاكهة، واضبط الكميات حسب احتياجك وتحملك. لا توجد مجموعة غذائية يجب استبعادها للجميع.</p></div></div><div class="card" style="margin-top:14px"><h2>سجل الوجبات</h2>'+(db.meals.length?db.meals.slice().reverse().map(m=>'<div class="entry"><span><b>'+m.type+'</b><small>'+m.date+' · '+m.food+'</small></span><span class="pill">'+m.feeling+'</span></div>').join(''):'<div class="empty">لم تسجل وجبات بعد.</div>')+'</div>';
+}
+function fastingView(){
+ let a=db.fastingActive,elapsed=a?Math.max(0,Math.floor((Date.now()-a.startedAt)/1000)):0,hours=a?.targetHours||12,pct=a?Math.min(100,elapsed/(hours*3600)*100):0;
+ return '<div class="card fasting-card"><div class="row"><h2>⏳ متابعة الصيام المتقطع</h2><span class="pill">'+(a?'جلسة نشطة':'جاهز للبدء')+'</span></div><p>سجّل بداية الصيام ونهايته. المؤقت للتسجيل فقط، ولا يعني أن مدة محددة مناسبة للجميع.</p><div class="fasting-clock" id="fastingClock">'+timeText(elapsed)+'</div><div class="progress"><i id="fastingProgress" style="width:'+pct+'%"></i></div><div class="field"><label>مدة المتابعة المستهدفة</label><select id="fastingTargetSelect" '+(a?'disabled':'')+'><option value="12" '+(hours===12?'selected':'')+'>12 ساعة</option><option value="13" '+(hours===13?'selected':'')+'>13 ساعة</option><option value="14" '+(hours===14?'selected':'')+'>14 ساعة</option><option value="16" '+(hours===16?'selected':'')+'>16 ساعة</option></select></div><div class="actions"><button class="btn" id="fastStart" '+(a?'disabled':'')+'>بدء الصيام</button><button class="btn secondary" id="fastEnd" '+(a?'':'disabled')+'>إنهاء الصيام</button><button class="btn secondary" id="fastCancel" '+(a?'':'disabled')+'>إلغاء الجلسة</button></div><div class="notice" style="margin-top:12px">ابدأ بعد آخر وجبة وأنهِ عند أول تناول للسعرات. لا تجبر نفسك على إكمال الهدف إذا شعرت بدوخة أو ضعف. الصيام غير مناسب للجميع؛ استشر طبيبك قبل البدء، خصوصاً مع الأمراض المزمنة أو الأدوية.</div></div><div class="card" style="margin-top:14px"><h2>سجل جلسات الصيام</h2>'+(db.fastingSessions?.length?db.fastingSessions.slice().reverse().slice(0,12).map(x=>'<div class="entry"><span>'+new Date(x.startedAt).toLocaleDateString('ar-EG')+'<small>'+new Date(x.startedAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' – '+new Date(x.endedAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+'</small></span><b>'+x.durationHours.toFixed(1)+' ساعة</b></div>').join(''):'<div class="empty">لم تسجل جلسات صيام بعد.</div>')+'</div>';
+}
+let fastingInterval=null;
+function startFasting(){if(db.fastingActive)return;let sel=document.querySelector('#fastingTargetSelect');db.fastingActive={startedAt:Date.now(),targetHours:Number(sel?.value||12)};localStorage.setItem(KEY,JSON.stringify(db));render();}
+function finishFasting(){if(!db.fastingActive)return;let a=db.fastingActive,end=Date.now(),seconds=Math.max(0,Math.floor((end-a.startedAt)/1000));db.fastingSessions=db.fastingSessions||[];db.fastingSessions.push({startedAt:a.startedAt,endedAt:end,durationHours:seconds/3600,targetHours:a.targetHours});db.fastingActive=null;save();}
+const baseWire=wire;
+wire=function(){
+ baseWire();
+ if(fastingInterval)clearInterval(fastingInterval);
+ let clock=document.querySelector('#fastingClock');
+ if(clock&&db.fastingActive){fastingInterval=setInterval(()=>{let a=db.fastingActive,sec=Math.max(0,Math.floor((Date.now()-a.startedAt)/1000)),el=document.querySelector('#fastingClock'),bar=document.querySelector('#fastingProgress');if(el)el.textContent=timeText(sec);if(bar)bar.style.width=Math.min(100,sec/(a.targetHours*3600)*100)+'%';},1000);}
+ let start=document.querySelector('#fastStart'),end=document.querySelector('#fastEnd'),cancel=document.querySelector('#fastCancel');
+ if(start)start.onclick=startFasting;if(end)end.onclick=finishFasting;
+ if(cancel)cancel.onclick=()=>{if(confirm('إلغاء جلسة الصيام الحالية؟')){db.fastingActive=null;localStorage.setItem(KEY,JSON.stringify(db));render();}};
+ document.querySelectorAll('[data-meal-next]').forEach(b=>b.onclick=()=>{db.mealChoices=db.mealChoices||{};let day=db.mealChoices[today()]||{};day[b.dataset.mealNext]=((day[b.dataset.mealNext]||0)+1)%((mealAlternatives[b.dataset.mealNext]||[]).length||1);db.mealChoices[today()]=day;localStorage.setItem(KEY,JSON.stringify(db));render();});
+};
+render();
