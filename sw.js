@@ -1,4 +1,4 @@
-const CACHE='health-journey-v6';
+const CACHE='health-journey-v7';
 const ASSETS=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./assets/icon.svg'];
 self.addEventListener('install',event=>{
   self.skipWaiting();
