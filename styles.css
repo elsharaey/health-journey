@@ -5,3 +5,19 @@
 .walk-card{margin-bottom:14px}.walk-clock{font-size:clamp(38px,10vw,58px);font-weight:800;text-align:center;direction:ltr;letter-spacing:2px;color:var(--green);padding:12px}.meal-plan-item{border-top:1px solid var(--line);padding:8px 0}.meal-plan-item .check{margin:5px 0}.meal-plan-item .check span{display:block}.meal-plan-item .check small{display:block;color:var(--muted);font-size:11px}.meal-plan-item p{margin:4px 28px 8px 0}
 
 .meal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.mini-btn{border:1px solid #d7e6dc;background:#f1f8f3;color:#205c43;border-radius:9px;padding:7px 10px;font:inherit;font-size:11px;cursor:pointer;white-space:nowrap}.fasting-clock{font-size:clamp(40px,11vw,64px);font-weight:800;text-align:center;direction:ltr;letter-spacing:2px;color:var(--green);padding:18px 8px}.fasting-card .btn:disabled{opacity:.45;cursor:not-allowed}.education-card{border-right:4px solid #c28b3c}
+
+/* Polished controls and navigation */
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;padding:7px;margin:0 0 16px;background:#e9f0eb;border:1px solid #dce7df;border-radius:17px}
+.tab{min-height:46px;border:1px solid transparent;border-radius:12px;background:transparent;color:#496158;font-weight:700;font-size:13px;transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+.tab:hover{background:#fff;border-color:#dce8df;transform:translateY(-1px)}
+.tab.active{background:#145344;color:#fff;border-color:#145344;box-shadow:0 4px 12px #14534424}
+.btn,.mini-btn,.topbar button{font-weight:700;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.btn{min-height:44px;padding:11px 18px;box-shadow:0 3px 8px #14534417}
+.btn:hover:not(:disabled){background:#216b52;box-shadow:0 5px 14px #14534428;transform:translateY(-1px)}
+.btn.secondary{background:#e8f2ec;border:1px solid #d5e5da;box-shadow:none}
+.btn.secondary:hover:not(:disabled){background:#dcece2}
+button:focus-visible,.tab:focus-visible,.mini-btn:focus-visible{outline:3px solid #e1b35d;outline-offset:2px}
+button:disabled{opacity:.48;cursor:not-allowed}
+.meal-plan-item{padding:12px 0}
+.mini-btn{min-height:36px;padding:7px 12px}
+@media(max-width:720px){.tabs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:6px;gap:7px}.tab{flex:0 0 auto;min-width:88px;scroll-snap-align:start;padding:9px 13px}.actions .btn{flex:1 1 calc(50% - 8px)}}
