@@ -1,4 +1,4 @@
-const CACHE='health-journey-v3';
+const CACHE='health-journey-v4';
 const ASSETS=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./assets/icon.svg'];
 self.addEventListener('install',event=>{
   self.skipWaiting();
@@ -15,7 +15,8 @@ self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return;
   const url=new URL(event.request.url);
   if(url.origin!==self.location.origin)return;
-  const isAppFile=event.request.mode==='navigate'||['/','/index.html','/app.js','/styles.css','/manifest.webmanifest'].includes(url.pathname);
+  const path=url.pathname;
+  const isAppFile=event.request.mode==='navigate'||path==='/'||path.endsWith('/index.html')||path.endsWith('/app.js')||path.endsWith('/styles.css')||path.endsWith('/manifest.webmanifest');
   if(isAppFile){
     event.respondWith(fetch(event.request,{cache:'no-store'}).then(response=>{
       if(response&&response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}
